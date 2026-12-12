@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+
+    <!-- Bright Emergency Yellow Warning Triangle with White Border -->
+    <path
+        android:fillColor="#FACC15"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M48,10 L90,82 C91.8,85 89.6,88 86,88 L10,88 C6.4,88 4.2,85 6,82 L48,10 Z" />
+
+    <!-- Dark Exclamation Mark Bar -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M48,34 C50.5,34 52.5,36 52.5,38.5 L52.5,58.5 C52.5,61 50.5,63 48,63 C45.5,63 43.5,61 43.5,58.5 L43.5,38.5 C43.5,36 45.5,34 48,34 Z" />
+
+    <!-- Dark Exclamation Mark Dot -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M48,68 A4.8,4.8 0 1,0 48,77.6 A4.8,4.8 0 1,0 48,68 Z" />
+</vector>

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" onerror="this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'" />
+  <style>
+    html, body, #map {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", sans-serif;
+      background: #e5e3df;
+    }
+    .gmap-top-bar {
+      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 999;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 6px;
+      pointer-events: none;
+    }
+    .gmap-card {
+      pointer-events: auto;
+      display: inline-flex; gap: 2px; background: #ffffff;
+      padding: 3px; border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.24);
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .gmap-card button {
+      border: none; background: transparent; padding: 6px 9px; border-radius: 6px;
+      font-size: 11px; font-weight: 600; color: #3c4043; cursor: pointer;
+    }
+    .gmap-card button.active {
+      background: #1a73e8; color: #ffffff;
+    }
+    .gmap-card button.filter-active {
+      background: #ea4335; color: #ffffff;
+    }
+    .sub-city-banner {
+      position: fixed; top: 52px; left: 10px; z-index: 998;
+      background: rgba(255,255,255,0.97); color: #0f172a;
+      padding: 6px 11px; border-radius: 20px;
+      font-size: 11.5px; font-weight: 700;
+      box-shadow: 0 2px 7px rgba(0,0,0,0.22);
+      border: 1px solid #cbd5e1;
+      display: inline-flex; align-items: center; gap: 5px;
+      max-width: calc(100% - 75px);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .my-zone-fab {
+      position: fixed; bottom: 22px; right: 12px; z-index: 999;
+      background: #ffffff; color: #1a73e8; border: none;
+      padding: 10px 14px; border-radius: 24px;
+      font-size: 12px; font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.26);
+      cursor: pointer;
+    }
+    .legend {
+      position: fixed; bottom: 14px; left: 10px; z-index: 999;
+      background: rgba(255,255,255,0.97); padding: 7px 10px; border-radius: 10px;
+      font-size: 10.5px; line-height: 1.5; color: #1e293b; font-weight: 600;
+      box-shadow: 0 2px 7px rgba(0,0,0,0.22);
+      border: 1px solid #e2e8f0;
+    }
+    .leg-row {
+      display: flex; align-items: center; gap: 6px; margin: 1px 0;
+    }
+    .pwsb-div-icon {
+      background: transparent !important;
+      border: none !important;
+    }
+    .alert-badge-wrap {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.34);
+      border: 2.5px solid #ffffff;
+    }
+    .wx-station-wrap {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+      border: 2px solid #e2e8f0;
+    }
+    .pin-marker-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      transform: translateY(-4px);
+    }
+    .pin-tag {
+      background: #0f172a; color: #ffffff;
+      font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 10px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.32);
+      border: 1.5px solid #ffffff;
+      margin-bottom: 1px;
+    }
+    .pin-tag-sub {
+      background: #047857;
+    }
+    .pin-tag-gps {
+      background: #1d4ed8;
+    }
+    .leaflet-control-zoom { margin-top: 92px !important; border: none !important; box-shadow: 0 2px 6px rgba(0,0,0,0.24) !important; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <div class="gmap-top-bar">
+    <div class="gmap-card">
+      <button id="fAll" class="filter-active" onclick="setFilter('all')">All</button>
+      <button id="fEq" onclick="setFilter('quake')">Quakes</button>
+      <button id="fWx" onclick="setFilter('weather')">Weather</button>
+    </div>
+
+    <div class="gmap-card">
+      <button id="btnRoad" class="active" onclick="setLayer('road')">Map</button>
+      <button id="btnHybrid" onclick="setLayer('hybrid')">Satellite</button>
+      <button id="btnTerrain" onclick="setLayer('terrain')">Terrain</button>
+    </div>
+  </div>
+
+  <div id="subCityPill" class="sub-city-banner">📍 Subscribed City: All India</div>
+
+  <button class="my-zone-fab" onclick="centerOnUserZone()">📍 My Zone</button>
+
+  <div class="legend">
+    <div class="leg-row">
+      <svg width="15" height="15" viewBox="0 0 24 24"><path d="M12 2L22 20H2L12 2z" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/><rect x="11" y="8" width="2" height="6" rx="1" fill="#0f172a"/><circle cx="12" cy="17" r="1.3" fill="#0f172a"/></svg>
+      <span>Issued Warning / Alert</span>
+    </div>
+    <div class="leg-row">
+      <svg width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#dc2626"/><polyline points="3,13 7,13 9,7 12,18 15,9 17,13 21,13" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Earthquake</span>
+    </div>
+    <div class="leg-row">
+      <svg width="15" height="15" viewBox="0 0 24 24"><path d="M6.5 14h10.5a3.5 3.5 0 0 0 .4-6.97A5.2 5.2 0 0 0 6.8 8.1 3.3 3.3 0 0 0 6.5 14z" fill="#0284c7"/><path d="M8.5 16.5l-1 3.5M12.5 16.5l-1 3.5M16.5 16.5l-1 3.5" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Rain / Cold-Fog / Heat / Weather</span>
+    </div>
+    <div class="leg-row">
+      <svg width="15" height="15" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#1d4ed8"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>
+      <span>Your Location (GPS)</span>
+    </div>
+    <div class="leg-row">
+      <svg width="15" height="15" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#047857"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>
+      <span>Subscribed City</span>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    function bootGoogleMap() {
+      if (typeof L === 'undefined') {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+        s.onload = initGoogleMapView;
+        document.head.appendChild(s);
+        return;
+      }
+      initGoogleMapView();
+    }
+
+    let map, googleRoad, googleHybrid, googleTerrain, currentBase;
+    let markersLayer, userLayer, subscribedLayer;
+    let activeFilter = 'all';
+    let cachedAlerts = [];
+    let gpsCoords = null;
+    let subCoords = null;
+
+    function getNormalWeatherIconHtml(typeRaw, titleRaw) {
+      const hay = (typeRaw + ' ' + titleRaw).toLowerCase();
+      if (hay.includes('rain') || hay.includes('drizzle') || hay.includes('shower')) {
+        return '<div class="wx-station-wrap" style="border-color:#3b82f6;">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24">' +
+          '<path d="M6.5 14.5h10.5a3.5 3.5 0 0 0 .4-6.97A5.2 5.2 0 0 0 6.8 8.6 3.3 3.3 0 0 0 6.5 14.5z" fill="#3b82f6"/>' +
+          '<path d="M8.5 17l-1 3.5M12.5 17l-1 3.5M16.5 17l-1 3.5" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>' +
+          '</svg></div>';
+      }
+      if (hay.includes('cold') || hay.includes('fog') || hay.includes('mist') || hay.includes('snow')) {
+        return '<div class="wx-station-wrap" style="border-color:#38bdf8;">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24">' +
+          '<path d="M12 3v10M7.5 8h9M9 5l6 6M15 5l-6 6" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>' +
+          '<path d="M4 16.5h16M6.5 20h11" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>' +
+          '</svg></div>';
+      }
+      if (hay.includes('partly') || hay.includes('cloud') || hay.includes('overcast')) {
+        return '<div class="wx-station-wrap" style="border-color:#60a5fa;">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24">' +
+          '<circle cx="9" cy="9" r="4" fill="#f59e0b"/>' +
+          '<path d="M8 18.5h9.5a3.2 3.2 0 0 0 .3-6.38A4.6 4.6 0 0 0 8.6 13.1 2.9 2.9 0 0 0 8 18.5z" fill="#60a5fa"/>' +
+          '</svg></div>';
+      }
+      return '<div class="wx-station-wrap" style="border-color:#f59e0b;">' +
+        '<svg width="18" height="18" viewBox="0 0 24 24">' +
+        '<circle cx="12" cy="12" r="5" fill="#f59e0b"/>' +
+        '<path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>' +
+        '</svg></div>';
+    }
+
+    function getIssuedWarningIconHtml(typeRaw, sevRaw, titleRaw) {
+      const t = (typeRaw || '').toLowerCase();
+      const s = (sevRaw || '').toLowerCase();
+      const hay = (t + ' ' + (titleRaw || '')).toLowerCase();
+
+      // 1. Earthquake / Tsunami / Seismic
+      if (t.includes('earthquake') || t.includes('tsunami') || t.includes('seismic')) {
+        return '<div class="alert-badge-wrap" style="background:#dc2626;">' +
+          '<svg width="20" height="20" viewBox="0 0 24 24">' +
+          '<polyline points="2,13 6.5,13 9,6 12,19 15,8 17.5,13 22,13" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</svg></div>';
+      }
+
+      // 2. Snowfall / Avalanche (Snowflake icon — no thunder!)
+      if (hay.includes('snow') || hay.includes('avalanche')) {
+        return '<div class="alert-badge-wrap" style="background:#0284c7;">' +
+          '<svg width="20" height="20" viewBox="0 0 24 24">' +
+          '<path d="M12 2v20M4.93 6.93l14.14 10.14M19.07 6.93L4.93 17.07M2 12h20" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<circle cx="12" cy="12" r="2.2" fill="#e0f2fe"/>' +
+          '</svg></div>';
+      }
+
+      // 3. Cold Wave / Dense Fog / Mist (Snowflake + Mist lines — no thunder!)
+      if (hay.includes('cold') || hay.includes('fog') || hay.includes('mist') || hay.includes('chill')) {
+        const bg = (s === 'extreme' || s === 'severe') ? '#0369a1' : '#0284c7';
+        return '<div class="alert-badge-wrap" style="background:' + bg + ';">' +
+          '<svg width="20" height="20" viewBox="0 0 24 24">' +
+          '<path d="M12 3v9M8 7.5h8M9.2 4.7l5.6 5.6M14.8 4.7l-5.6 5.6" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>' +
+          '<path d="M4 15.5h16M6.5 19h11" stroke="#bae6fd" stroke-width="2.2" stroke-linecap="round"/>' +
+          '</svg></div>';
+      }
+
+      // 4. Thunderstorm / Lightning / Squall / Hail (ONLY when actually thunderstorm/lightning)
+      if (hay.includes('thunder') || hay.includes('lightning') || hay.includes('squall') || hay.includes('hail')) {
+        const bg = (s === 'extreme' || s === 'severe') ? '#ea580c' : '#d97706';
+        return '<div class="alert-badge-wrap" style="background:' + bg + ';">' +
+          '<svg width="20" height="20" viewBox="0 0 24 24">' +
+          '<path d="M6.5 15.5h10a3.5 3.5 0 0 0 .4-6.97A5.2 5.2 0 0 0 6.8 9.6 3.3 3.3 0 0 0 6.5 15.5z" fill="#ffffff"/>' +
+          '<path d="M12.5 14.5l-2 4h2.5l-1 3.5 3.5-4.5h-2.3l1.3-3z" fill="#facc15"/>' +
+          '</svg></div>';
+      }
+
+      // 5. Heavy Rain / Rain / Showers / Drizzle (Cloud + Raindrops — no thunder!)
+      if (hay.includes('rain') || hay.includes('shower') || hay.includes('drizzle') || hay.includes('monsoon')) {
+        const bg = (s === 'extreme' || s === 'severe') ? '#1d4ed8' : '#0284c7';
+        return '<div class="alert-badge-wrap" style="background:' + bg + ';">' +
+          '<svg width="20" height="20" viewBox="0 0 24 24">' +
+          '<path d="M6.5 14h10.5a3.5 3.5 0 0 0 .4-6.97A5.2 5.2 0 0 0 6.8 8.1 3.3 3.3 0 0 0 6.5 14z" fill="#ffffff"/>' +
+          '<path d="M8.5 16.5l-1 3.5M12.5 16.5l-1 3.5M16.5 16.5l-1 3.5" stroke="#bae6fd" stroke-width="2.1" stroke-linecap="round"/>' +
+          '</svg></div>';
+      }
+
+      // 6. Flood / Inundation (Water waves)
+      if (hay.includes('flood') || hay.includes('inundat')) {
+        return '<div class="alert-badge-wrap" style="background:#1e40af;">' +
+          '<svg width="20" height="20" viewBox="0 0 24 24">' +
+          '<path d="M3 10c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 2-2" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<path d="M3 15c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 2-2" fill="none" stroke="#bae6fd" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<path d="M3 19.5c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>' +
+          '</svg></div>';
+      }
+
+      // 7. Heat Wave (Bright Sun)
+      if (hay.includes('heat') || hay.includes('hot')) {
+        return '<div class="alert-badge-wrap" style="background:#ea580c;">' +
+          '<svg width="20" height="20" viewBox="0 0 24 24">' +
+          '<circle cx="12" cy="12" r="5" fill="#fde047"/>' +
+          '<path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>' +
+          '</svg></div>';
+      }
+
+      // 8. Cyclone / Storm Surge (Cyclone spiral)
+      if (hay.includes('cyclone') || hay.includes('storm surge')) {
+        return '<div class="alert-badge-wrap" style="background:#dc2626;">' +
+          '<svg width="20" height="20" viewBox="0 0 24 24">' +
+          '<path d="M12 5a7 7 0 0 1 6.7 5M12 19a7 7 0 0 1-6.7-5" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/>' +
+          '<circle cx="12" cy="12" r="3" fill="none" stroke="#fde047" stroke-width="2.2"/>' +
+          '</svg></div>';
+      }
+
+      // 9. Strong Wind (Wind lines)
+      if (hay.includes('wind') || hay.includes('gale')) {
+        return '<div class="alert-badge-wrap" style="background:#0284c7;">' +
+          '<svg width="20" height="20" viewBox="0 0 24 24">' +
+          '<path d="M3 9h12a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M4 17h8" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>' +
+          '</svg></div>';
+      }
+
+      // 10. Landslide (Mountain)
+      if (hay.includes('landslide') || hay.includes('mudslide')) {
+        return '<div class="alert-badge-wrap" style="background:#b45309;">' +
+          '<svg width="20" height="20" viewBox="0 0 24 24">' +
+          '<path d="M3 19L10 7l5 8 3-4 3 8H3z" fill="#ffffff"/>' +
+          '</svg></div>';
+      }
+
+      // 11. General Weather Advisory / Weather Warning (Sun + Cloud weather icon — no thunder!)
+      if (hay.includes('weather') || hay.includes('advisory') || hay.includes('imd')) {
+        return '<div class="alert-badge-wrap" style="background:#0284c7;">' +
+          '<svg width="20" height="20" viewBox="0 0 24 24">' +
+          '<circle cx="9" cy="8.5" r="3.6" fill="#fde047"/>' +
+          '<path d="M7.5 18h9.5a3.2 3.2 0 0 0 .3-6.38A4.6 4.6 0 0 0 8.2 12.6 2.9 2.9 0 0 0 7.5 18z" fill="#ffffff"/>' +
+          '</svg></div>';
+      }
+
+      // 12. General Crisis / Other Warning
+      return '<div class="alert-badge-wrap" style="background:#facc15;border-color:#0f172a;">' +
+        '<svg width="20" height="20" viewBox="0 0 24 24">' +
+        '<path d="M12 3L22 20H2L12 3z" fill="#facc15" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<rect x="11" y="8.5" width="2" height="5.5" rx="1" fill="#0f172a"/>' +
+        '<circle cx="12" cy="17" r="1.3" fill="#0f172a"/>' +
+        '</svg></div>';
+    }
+
+    function createPinDivIcon(pinColor, tagText, tagClass, offsetX) {
+      const svgPin = '<svg width="32" height="38" viewBox="0 0 24 28">' +
+        '<path d="M12 1C7.03 1 3 5.03 3 10c0 6.75 9 16.5 9 16.5S21 16.75 21 10c0-4.97-4.03-9-9-9z" fill="' + pinColor + '" stroke="#ffffff" stroke-width="2"/>' +
+        '<circle cx="12" cy="10" r="3.4" fill="#ffffff"/>' +
+        '</svg>';
+      return L.divIcon({
+        className: 'pwsb-div-icon',
+        html: '<div class="pin-marker-wrap" style="margin-left:' + (offsetX || 0) + 'px;">' +
+              '<span class="pin-tag ' + tagClass + '">' + tagText + '</span>' +
+              svgPin +
+              '</div>',
+        iconSize: [140, 58],
+        iconAnchor: [70, 55],
+        popupAnchor: [0, -50]
+      });
+    }
+
+    function initGoogleMapView() {
+      googleRoad = L.tileLayer('https://{s}.google.com/vt/lyrs=m&hl=en&gl=IN&x={x}&y={y}&z={z}', {
+        maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: 'Google Maps'
+      });
+      googleHybrid = L.tileLayer('https://{s}.google.com/vt/lyrs=y&hl=en&gl=IN&x={x}&y={y}&z={z}', {
+        maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: 'Google Maps Satellite'
+      });
+      googleTerrain = L.tileLayer('https://{s}.google.com/vt/lyrs=p&hl=en&gl=IN&x={x}&y={y}&z={z}', {
+        maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: 'Google Maps Terrain'
+      });
+
+      map = L.map('map', {
+        zoomControl: true,
+        layers: [googleRoad],
+        minZoom: 4
+      }).setView([22.5937, 78.9629], 5);
+
+      currentBase = googleRoad;
+      markersLayer = L.layerGroup().addTo(map);
+      userLayer = L.layerGroup().addTo(map);
+      subscribedLayer = L.layerGroup().addTo(map);
+
+      renderZonePins();
+      if (cachedAlerts.length) {
+        drawFilteredAlerts();
+      }
+    }
+
+    window.setLayer = function(mode) {
+      if (!map) return;
+      map.removeLayer(currentBase);
+      ['btnRoad', 'btnHybrid', 'btnTerrain'].forEach(id => document.getElementById(id).classList.remove('active'));
+      if (mode === 'hybrid') { currentBase = googleHybrid; document.getElementById('btnHybrid').classList.add('active'); }
+      else if (mode === 'terrain') { currentBase = googleTerrain; document.getElementById('btnTerrain').classList.add('active'); }
+      else { currentBase = googleRoad; document.getElementById('btnRoad').classList.add('active'); }
+      currentBase.addTo(map);
+    };
+
+    window.setFilter = function(f) {
+      activeFilter = f;
+      ['fAll', 'fEq', 'fWx'].forEach(id => document.getElementById(id).classList.remove('filter-active'));
+      if (f === 'quake') document.getElementById('fEq').classList.add('filter-active');
+      else if (f === 'weather') document.getElementById('fWx').classList.add('filter-active');
+      else document.getElementById('fAll').classList.add('filter-active');
+      drawFilteredAlerts();
+    };
+
+    window.focusPoint = function(lat, lon) {
+      if (map && lat && lon) map.setView([lat, lon], 8);
+    };
+
+    window.centerOnUserZone = function() {
+      if (!map) return;
+      const pts = [];
+      if (gpsCoords && gpsCoords.lat && gpsCoords.lon) pts.push([gpsCoords.lat, gpsCoords.lon]);
+      if (subCoords && subCoords.lat && subCoords.lon) pts.push([subCoords.lat, subCoords.lon]);
+      if (pts.length === 2 && (Math.abs(pts[0][0] - pts[1][0]) > 0.05 || Math.abs(pts[0][1] - pts[1][1]) > 0.05)) {
+        map.fitBounds(L.latLngBounds(pts), { padding: [60, 60], maxZoom: 9 });
+      } else if (pts.length >= 1) {
+        map.setView(pts[0], 8);
+      } else {
+        map.setView([22.5937, 78.9629], 5);
+      }
+    };
+
+    function renderZonePins() {
+      if (!map || !userLayer || !subscribedLayer) return;
+      userLayer.clearLayers();
+      subscribedLayer.clearLayers();
+
+      const sameSpot = (
+        gpsCoords && gpsCoords.lat && gpsCoords.lon &&
+        subCoords && subCoords.lat && subCoords.lon &&
+        Math.abs(gpsCoords.lat - subCoords.lat) < 0.03 &&
+        Math.abs(gpsCoords.lon - subCoords.lon) < 0.03
+      );
+
+      if (gpsCoords && gpsCoords.lat && gpsCoords.lon) {
+        const gpsIcon = createPinDivIcon('#1d4ed8', '📍 Your Location', 'pin-tag-gps', sameSpot ? -34 : 0);
+        L.marker([gpsCoords.lat, gpsCoords.lon], { icon: gpsIcon, zIndexOffset: 900 })
+          .bindPopup('<b>📍 Your Location (GPS)</b><br/>' + (gpsCoords.label || 'Current Device Location'))
+          .addTo(userLayer);
+      }
+
+      if (subCoords && subCoords.lat && subCoords.lon) {
+        const shortName = (subCoords.label || 'Subscribed City').split(',')[0].trim();
+        const subIcon = createPinDivIcon('#047857', '📍 Subscribed: ' + shortName, 'pin-tag-sub', sameSpot ? 34 : 0);
+        L.marker([subCoords.lat, subCoords.lon], { icon: subIcon, zIndexOffset: 880 })
+          .bindPopup('<b>📍 Your Subscribed City</b><br/>' + (subCoords.label || 'Active Zone'))
+          .addTo(subscribedLayer);
+      }
+    }
+
+    window.setUserLocation = function(lat, lon, label) {
+      if (!lat || !lon) {
+        gpsCoords = null;
+      } else {
+        gpsCoords = { lat: lat, lon: lon, label: label || 'Your Location (GPS)' };
+      }
+      renderZonePins();
+    };
+
+    window.setSubscribedLocation = function(lat, lon, cityLabel) {
+      const cleanLabel = (cityLabel || 'All India').trim();
+      const pill = document.getElementById('subCityPill');
+      if (pill) {
+        pill.textContent = '📍 Your Subscribed City: ' + cleanLabel;
+      }
+      if (!lat || !lon) {
+        subCoords = null;
+      } else {
+        subCoords = { lat: lat, lon: lon, label: cleanLabel };
+      }
+      renderZonePins();
+    };
+
+    window.renderAlerts = function(jsonStr) {
+      try { cachedAlerts = JSON.parse(jsonStr) || []; } catch (e) { cachedAlerts = []; }
+      drawFilteredAlerts();
+    };
+
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+    function drawFilteredAlerts() {
+      if (!map || !markersLayer) return;
+      markersLayer.clearLayers();
+      const nowMs = Date.now();
+      cachedAlerts.forEach(a => {
+        if (!a.lat || !a.lon) return;
+        const type = (a.type || '').toLowerCase();
+        const sev = (a.severity || '').toLowerCase();
+        const isQuake = type.includes('earthquake') || type.includes('tsunami');
+        const isWarning = a.isWarning !== false && sev !== 'normal';
+
+        // Strictly auto-hide earthquakes older than 1 day (24h) and any expired alerts on the Map
+        if (isQuake && a.issuedAtMs && (nowMs - Number(a.issuedAtMs)) > ONE_DAY_MS) return;
+        if (isWarning && a.expiresAtMs && Number(a.expiresAtMs) > 0 && Number(a.expiresAtMs) <= nowMs) return;
+
+        if (activeFilter === 'quake' && !isQuake) return;
+        if (activeFilter === 'weather' && isQuake) return;
+
+        const descInfo = a.desc ? ('<br/>' + a.desc) : '';
+        const activeInfo = a.activeUntil ? ('<br/><b>Active Until:</b> ' + a.activeUntil) : '';
+
+        if (!isWarning) {
+          const wxIcon = L.divIcon({
+            className: 'pwsb-div-icon',
+            html: getNormalWeatherIconHtml(a.type, a.title),
+            iconSize: [30, 30],
+            iconAnchor: [15, 15],
+            popupAnchor: [0, -14]
+          });
+          L.marker([a.lat, a.lon], { icon: wxIcon })
+            .bindPopup(
+              '<b>' + (a.title || 'Live Weather') + '</b>' +
+              descInfo + '<br/><small>' + (a.source || 'India Live Weather') + '</small>'
+            )
+            .addTo(markersLayer);
+          return;
+        }
+
+        let circleColor = '#0284c7';
+        if (isQuake || sev === 'extreme') circleColor = '#dc2626';
+        else if (sev === 'severe') circleColor = '#ea580c';
+        else if (sev === 'moderate' || type.includes('advisory') || type.includes('crisis')) circleColor = '#eab308';
+
+        const radKm = a.radiusKm && a.radiusKm > 0 ? a.radiusKm : 55;
+        const alertDivIcon = L.divIcon({
+          className: 'pwsb-div-icon',
+          html: getIssuedWarningIconHtml(a.type, a.severity, a.title),
+          iconSize: [34, 34],
+          iconAnchor: [17, 17],
+          popupAnchor: [0, -16]
+        });
+
+        L.marker([a.lat, a.lon], { icon: alertDivIcon, zIndexOffset: 600 })
+          .bindPopup(
+            '<b>' + (a.title || 'Warning Issued') + '</b><br/>' +
+            '<small>' + (a.type || '') + ' • ' + (a.severity || '') + ' • Radius: ' + Math.round(radKm) + ' km</small>' +
+            descInfo + activeInfo + '<br/><small>' + (a.time || '') + '</small>'
+          )
+          .addTo(markersLayer);
+
+        if (isQuake || sev === 'extreme' || sev === 'severe' || a.activeUntil || a.radiusKm > 0) {
+          L.circle([a.lat, a.lon], {
+            radius: radKm * 1000, color: circleColor, fillColor: circleColor, weight: 1.5, fillOpacity: 0.13
+          }).addTo(markersLayer);
+        }
+      });
+    }
+
+    bootGoogleMap();
+    // Periodically auto-remove expired alerts and >24h earthquakes from the live map
+    setInterval(function() {
+      if (map && markersLayer && cachedAlerts.length) {
+        drawFilteredAlerts();
+      }
+    }, 30000);
+  </script>
+</body>
+</html>

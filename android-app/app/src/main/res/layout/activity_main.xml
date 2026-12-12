@@ -1,0 +1,1098 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/pwsb_bg">
+
+    <!-- Minimal Top Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:background="@color/pwsb_surface"
+        android:elevation="1dp">
+
+        <ImageView
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:src="@mipmap/ic_launcher"
+            android:contentDescription="@string/app_name" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="10dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvHeaderTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_full_title"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:textColor="@color/pwsb_text_primary"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/tvHeaderSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="All-in-One Disaster Alert Network"
+                android:textSize="11sp"
+                android:textColor="@color/pwsb_text_secondary" />
+        </LinearLayout>
+
+        <!-- All Indian Languages + English Picker Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnChangeLanguage"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="10dp"
+            android:text="EN ▾"
+            android:textSize="11sp"
+            android:textColor="@color/pwsb_text_primary"
+            app:strokeColor="@color/pwsb_border"
+            app:cornerRadius="10dp" />
+    </LinearLayout>
+
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/pwsb_border" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- TAB 1: HOME DASHBOARD -->
+        <ScrollView
+            android:id="@+id/tabHome"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <!-- LIVE REAL-TIME DASHBOARD CLOCK -->
+                <LinearLayout
+                    android:id="@+id/cardLiveClock"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
+                    android:background="@drawable/bg_card_minimal"
+                    android:layout_marginBottom="10dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="PWSB LIVE CLOCK"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.06"
+                            android:textColor="@color/pwsb_red" />
+
+                        <TextView
+                            android:id="@+id/tvDashboardClockDate"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Loading date..."
+                            android:textSize="12sp"
+                            android:textColor="@color/pwsb_text_secondary" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvDashboardClockTime"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="5dp"
+                        android:text="--:--:-- --"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/pwsb_text_primary"
+                        android:background="@drawable/bg_pill_slate" />
+                </LinearLayout>
+
+                <!-- SACHET-STYLE LIVE ACTIVE ALERT BANNERS (AUTO-EXPIRES & REMOTELY REVOCABLE) -->
+                <LinearLayout
+                    android:id="@+id/cardSafeStatusBanner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="13dp"
+                    android:background="@drawable/bg_banner_safe"
+                    android:layout_marginBottom="10dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvSafeStatusTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="NO ACTIVE LIVE WARNINGS"
+                            android:textStyle="bold"
+                            android:textSize="12sp"
+                            android:textColor="@color/pwsb_green" />
+
+                        <TextView
+                            android:id="@+id/tvSafeStatusSub"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Your subscribed area is currently safe. Live PWSB &amp; IMD alerts appear here."
+                            android:textSize="11sp"
+                            android:textColor="@color/pwsb_text_secondary" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/containerLiveBanners"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    android:layout_marginBottom="4dp" />
+
+                <!-- Permissions Quick Banner -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="13dp"
+                    android:background="@drawable/bg_card_minimal"
+                    android:layout_marginBottom="10dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:id="@+id/tvPermHeader"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Permissions (GPS • Push • Full-Screen)"
+                            android:textStyle="bold"
+                            android:textSize="12sp"
+                            android:textColor="@color/pwsb_text_primary" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnGrantAllPerms"
+                            android:layout_width="wrap_content"
+                            android:layout_height="32dp"
+                            android:minWidth="0dp"
+                            android:paddingHorizontal="10dp"
+                            android:text="Grant All"
+                            android:textSize="11sp"
+                            app:backgroundTint="@color/pwsb_text_primary"
+                            app:cornerRadius="8dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvPermSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="GPS: Checking • Push: Checking • Full-Screen: Checking"
+                        android:textSize="11sp"
+                        android:textColor="@color/pwsb_text_secondary" />
+                </LinearLayout>
+
+                <!-- Live Weather Forecast Card -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp"
+                    android:background="@drawable/bg_card_minimal"
+                    android:layout_marginBottom="10dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:id="@+id/tvWeatherHeading"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Live Weather Forecast"
+                            android:textStyle="bold"
+                            android:textSize="13sp"
+                            android:textColor="@color/pwsb_text_primary" />
+
+                        <TextView
+                            android:id="@+id/btnRefreshWeather"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Update"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/pwsb_red"
+                            android:padding="4dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <ImageView
+                            android:id="@+id/ivWeatherIconHome"
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:layout_marginEnd="10dp"
+                            android:src="@drawable/ic_wx_sun"
+                            android:contentDescription="Weather Condition Icon" />
+
+                        <TextView
+                            android:id="@+id/tvWeatherCurrent"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Fetching local weather..."
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/pwsb_text_primary" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvWeatherDetails"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Wind • Humidity • Rain • 3-Day Forecast"
+                        android:textSize="12sp"
+                        android:lineSpacingExtra="2dp"
+                        android:textColor="@color/pwsb_text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvWeatherAdvisoryHome"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="4dp"
+                        android:text="Weather Advisory: Checking..."
+                        android:textSize="11sp"
+                        android:textColor="@color/pwsb_text_primary"
+                        android:background="@drawable/bg_pill_slate" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnOpenFullWeather"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:layout_marginTop="8dp"
+                        android:text="Open Full 7-Day &amp; 24h Weather Forecast →"
+                        android:textSize="12sp"
+                        android:textColor="@color/pwsb_text_primary"
+                        app:strokeColor="@color/pwsb_border"
+                        app:cornerRadius="10dp" />
+                </LinearLayout>
+
+                <!-- Subscribe Location (State/UT + City + GPS) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp"
+                    android:background="@drawable/bg_card_minimal"
+                    android:layout_marginBottom="10dp">
+
+                    <TextView
+                        android:id="@+id/tvLocLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Subscribed State / UT, City &amp; GPS"
+                        android:textStyle="bold"
+                        android:textSize="13sp"
+                        android:textColor="@color/pwsb_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvCurrentGps"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Active Zone: All India"
+                        android:textSize="12sp"
+                        android:textColor="@color/pwsb_text_secondary" />
+
+                    <Spinner
+                        android:id="@+id/spinnerStateUt"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_card_minimal"
+                        android:paddingHorizontal="8dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical">
+
+                        <AutoCompleteTextView
+                            android:id="@+id/etCityInput"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:hint="Select or Type City / District (All 75+ Districts)"
+                            android:textSize="12sp"
+                            android:paddingHorizontal="10dp"
+                            android:background="@drawable/bg_card_minimal"
+                            android:completionThreshold="1"
+                            android:singleLine="true"
+                            android:inputType="textCapWords" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSaveCity"
+                            android:layout_width="wrap_content"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="8dp"
+                            android:minWidth="0dp"
+                            android:paddingHorizontal="14dp"
+                            android:text="Subscribe"
+                            android:textSize="11sp"
+                            app:backgroundTint="@color/pwsb_red"
+                            app:cornerRadius="10dp" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnDetectGps"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:layout_marginTop="8dp"
+                        android:text="Detect Current GPS Location"
+                        android:textSize="12sp"
+                        android:textColor="@color/pwsb_text_primary"
+                        app:strokeColor="@color/pwsb_border"
+                        app:cornerRadius="10dp" />
+                </LinearLayout>
+
+                <!-- Earthquake Demo & Full-Screen Alert Test -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp"
+                    android:background="@drawable/bg_card_minimal"
+                    android:layout_marginBottom="10dp">
+
+                    <TextView
+                        android:id="@+id/tvDemoHeading"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Earthquake Full-Screen Demo"
+                        android:textStyle="bold"
+                        android:textSize="13sp"
+                        android:textColor="@color/pwsb_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvDemoSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Launches lock-screen emergency flash warning with siren &amp; safety actions."
+                        android:textSize="11sp"
+                        android:textColor="@color/pwsb_text_secondary" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnEarthquakeDemo"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="10dp"
+                        android:text="EARTHQUAKE FULL-SCREEN DEMO"
+                        android:textStyle="bold"
+                        android:textSize="13sp"
+                        app:backgroundTint="@color/pwsb_red"
+                        app:cornerRadius="10dp" />
+                </LinearLayout>
+
+                <!-- Emergency Contacts Quick Card -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp"
+                    android:background="@drawable/bg_card_minimal"
+                    android:layout_marginBottom="10dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:id="@+id/tvEmergencyTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Emergency Contacts (Helpline: 112)"
+                            android:textStyle="bold"
+                            android:textSize="13sp"
+                            android:textColor="@color/pwsb_text_primary" />
+
+                        <TextView
+                            android:id="@+id/btnAddContact"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="+ Add"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/pwsb_red"
+                            android:padding="4dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvEmergencyContactsList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="112 (National Emergency) • 1078 (NDMA) • Tap + Add to save personal contact"
+                        android:textSize="12sp"
+                        android:textColor="@color/pwsb_text_secondary" />
+                </LinearLayout>
+
+                <!-- All-in-One Disasters Covered -->
+                <TextView
+                    android:id="@+id/tvDisasterSectionTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Monitored Disasters (All-in-One)"
+                    android:textStyle="bold"
+                    android:textSize="13sp"
+                    android:textColor="@color/pwsb_text_primary"
+                    android:layout_marginBottom="6dp" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:scrollbars="none"
+                    android:layout_marginBottom="12dp">
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupDisasters"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:singleSelection="true"
+                        app:singleLine="true" />
+                </HorizontalScrollView>
+
+                <!-- Live Alerts Feed Header -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="6dp">
+
+                    <TextView
+                        android:id="@+id/tvRecentAlertsTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Live Alerts Feed"
+                        android:textStyle="bold"
+                        android:textSize="13sp"
+                        android:textColor="@color/pwsb_text_primary" />
+
+                    <TextView
+                        android:id="@+id/btnRefreshHomeFeed"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Refresh"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/pwsb_red"
+                        android:padding="4dp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvHomeFeedStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Loading latest IMD &amp; PWSB alerts..."
+                    android:textSize="12sp"
+                    android:textColor="@color/pwsb_text_secondary"
+                    android:layout_marginBottom="8dp" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvHomeAlerts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- TAB 2: INTERACTIVE LIVE ALERT MAP -->
+        <LinearLayout
+            android:id="@+id/tabMap"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="12dp"
+                android:background="@color/pwsb_surface">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvMapTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Live India Alert Map (Google Maps)"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        android:textColor="@color/pwsb_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvMapSub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Active Earthquakes, Weather &amp; Geo-Targeted Zones"
+                        android:textSize="11sp"
+                        android:textColor="@color/pwsb_text_secondary" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSyncMap"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:text="Sync Map"
+                    android:textSize="11sp"
+                    android:textColor="@color/pwsb_text_primary"
+                    app:strokeColor="@color/pwsb_border"
+                    app:cornerRadius="8dp" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/pwsb_border" />
+
+            <WebView
+                android:id="@+id/webViewMap"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <!-- TAB 3: SACHET NDMA PORTAL & RSS DASHBOARD -->
+        <LinearLayout
+            android:id="@+id/tabSachet"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="@color/pwsb_surface">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:id="@+id/tvSachetTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="IMD Weather Dashboard"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        android:textColor="@color/pwsb_text_primary" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnToggleSachetMode"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="10dp"
+                        android:text="Open Portal"
+                        android:textSize="11sp"
+                        android:textColor="@color/pwsb_text_primary"
+                        app:strokeColor="@color/pwsb_border"
+                        app:cornerRadius="8dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical">
+
+                    <EditText
+                        android:id="@+id/etSachetRssUrl"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_weight="1"
+                        android:hint="Paste IMD CAP RSS XML URL..."
+                        android:textSize="12sp"
+                        android:paddingHorizontal="10dp"
+                        android:background="@drawable/bg_card_minimal"
+                        android:singleLine="true"
+                        android:inputType="textUri" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLoadSachetRss"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="6dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="12dp"
+                        android:text="Fetch"
+                        android:textSize="11sp"
+                        app:backgroundTint="@color/pwsb_red"
+                        app:cornerRadius="8dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical">
+
+                    <CheckBox
+                        android:id="@+id/cbFilterByCity"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:text="Filter by subscribed city/state"
+                        android:textSize="12sp"
+                        android:textColor="@color/pwsb_text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvSachetCount"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="end"
+                        android:text="0 alerts"
+                        android:textSize="11sp"
+                        android:textColor="@color/pwsb_text_secondary" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/pwsb_border" />
+
+            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                android:id="@+id/swipeSachet"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvSachetAlerts"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:padding="12dp"
+                    android:clipToPadding="false" />
+            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+            <WebView
+                android:id="@+id/webViewSachet"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- TAB 4: NCS GOV EARTHQUAKE PORTAL & LIVE FEED -->
+        <LinearLayout
+            android:id="@+id/tabNcs"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="12dp"
+                android:background="@color/pwsb_surface">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvNcsTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="NCS Earthquake Portal (seismo.gov.in)"
+                        android:textStyle="bold"
+                        android:textSize="13sp"
+                        android:textColor="@color/pwsb_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvNcsSubtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Official NCS Map Portal • Auto-Alerts via USGS Earthquake API"
+                        android:textSize="11sp"
+                        android:textColor="@color/pwsb_text_secondary" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnToggleNcsMode"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:text="USGS Feed"
+                    android:textSize="11sp"
+                    android:textColor="@color/pwsb_text_primary"
+                    app:strokeColor="@color/pwsb_border"
+                    app:cornerRadius="8dp" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/pwsb_border" />
+
+            <WebView
+                android:id="@+id/webViewNcs"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvEarthquakes"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:padding="12dp"
+                android:clipToPadding="false"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- TAB 5: SETTINGS, PERMISSIONS, AUTO-ALERT POLLING, SOUNDS & ONESIGNAL -->
+        <ScrollView
+            android:id="@+id/tabSettings"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <!-- Permissions Manager -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp"
+                    android:background="@drawable/bg_card_minimal"
+                    android:layout_marginBottom="12dp">
+
+                    <TextView
+                        android:id="@+id/tvSetPermTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Required Permissions"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        android:textColor="@color/pwsb_text_primary" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPermLocation"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="10dp"
+                        android:text="1. Location GPS Permission"
+                        android:textSize="12sp"
+                        android:textColor="@color/pwsb_text_primary"
+                        app:strokeColor="@color/pwsb_border"
+                        app:cornerRadius="10dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPermNotifications"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="8dp"
+                        android:text="2. Push Notifications Permission"
+                        android:textSize="12sp"
+                        android:textColor="@color/pwsb_text_primary"
+                        app:strokeColor="@color/pwsb_border"
+                        app:cornerRadius="10dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPermFullScreen"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="8dp"
+                        android:text="3. Full-Screen Emergency Alert Permission"
+                        android:textSize="12sp"
+                        android:textColor="@color/pwsb_text_primary"
+                        app:strokeColor="@color/pwsb_border"
+                        app:cornerRadius="10dp" />
+                </LinearLayout>
+
+                <!-- Auto-Alert Background Monitor -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp"
+                    android:background="@drawable/bg_card_minimal"
+                    android:layout_marginBottom="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Automatic RSS &amp; Earthquake Monitor"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        android:textColor="@color/pwsb_text_primary" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Automatically checks IMD Weather RSS &amp; India Seismic feed every 15 mins for your subscribed zone."
+                        android:textSize="12sp"
+                        android:textColor="@color/pwsb_text_secondary" />
+
+                    <com.google.android.material.switchmaterial.SwitchMaterial
+                        android:id="@+id/switchAutoMonitor"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:checked="true"
+                        android:text="Enable Background Auto-Alerts"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <!-- Alert Sounds Tester -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp"
+                    android:background="@drawable/bg_card_minimal"
+                    android:layout_marginBottom="12dp">
+
+                    <TextView
+                        android:id="@+id/tvSetSoundTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Alert Sound Profiles"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        android:textColor="@color/pwsb_text_primary" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginTop="10dp">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPlayEqSiren"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:text="Quake Siren"
+                            android:textSize="11sp"
+                            app:backgroundTint="@color/pwsb_red"
+                            app:cornerRadius="8dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPlayWeatherTone"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:layout_marginStart="6dp"
+                            android:text="Weather Tone"
+                            android:textSize="11sp"
+                            app:backgroundTint="@color/pwsb_amber"
+                            app:cornerRadius="8dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPlayGeneralTone"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:layout_marginStart="6dp"
+                            android:text="Crisis Tone"
+                            android:textSize="11sp"
+                            app:backgroundTint="@color/pwsb_blue"
+                            app:cornerRadius="8dp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Optional Admin Live Banner Sync URL -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp"
+                    android:background="@drawable/bg_card_minimal"
+                    android:layout_marginBottom="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Admin Panel Live Sync URL (Optional)"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        android:textColor="@color/pwsb_text_primary" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="OneSignal push &amp; revoke already work automatically. Optionally add your server.py URL to sync active banners on open."
+                        android:textSize="11sp"
+                        android:textColor="@color/pwsb_text_secondary" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginTop="8dp">
+
+                        <EditText
+                            android:id="@+id/etAdminSyncUrl"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_weight="1"
+                            android:hint="e.g. http://192.168.1.5:8080"
+                            android:textSize="12sp"
+                            android:paddingHorizontal="10dp"
+                            android:background="@drawable/bg_card_minimal"
+                            android:singleLine="true"
+                            android:inputType="textUri" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSaveAdminSync"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:layout_marginStart="6dp"
+                            android:minWidth="0dp"
+                            android:paddingHorizontal="12dp"
+                            android:text="Save"
+                            android:textSize="11sp"
+                            app:backgroundTint="@color/pwsb_text_primary"
+                            app:cornerRadius="8dp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- OneSignal Device Status -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp"
+                    android:background="@drawable/bg_card_minimal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="OneSignal Push Status"
+                        android:textStyle="bold"
+                        android:textSize="14sp"
+                        android:textColor="@color/pwsb_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvOneSignalInfo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Subscription ID: Checking..."
+                        android:textSize="12sp"
+                        android:textColor="@color/pwsb_text_secondary" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCopyOneSignalId"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="8dp"
+                        android:text="Copy OneSignal Subscription ID"
+                        android:textSize="12sp"
+                        android:textColor="@color/pwsb_text_primary"
+                        app:strokeColor="@color/pwsb_border"
+                        app:cornerRadius="8dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+    </FrameLayout>
+
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/pwsb_border" />
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/pwsb_surface"
+        app:menu="@menu/menu_bottom_nav"
+        app:itemIconTint="@color/pwsb_text_primary"
+        app:itemTextColor="@color/pwsb_text_primary"
+        app:labelVisibilityMode="labeled" />
+</LinearLayout>

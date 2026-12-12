@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#0B1220"
+    android:padding="22dp">
+
+    <!-- Top TV Header Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="14dp">
+
+        <ImageView
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:src="@mipmap/ic_launcher"
+            android:contentDescription="@string/app_name" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="PWSB — PUBLIC WARNING SYSTEM BHARAT (TV)"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF" />
+
+            <TextView
+                android:id="@+id/tvTvStatusLine"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="10s Live Emergency Watcher Active • Use TV Remote D-Pad"
+                android:textSize="12sp"
+                android:textColor="#94A3B8" />
+        </LinearLayout>
+
+        <!-- TV Live Digital Clock -->
+        <LinearLayout
+            android:id="@+id/cardTvClock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="end"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="6dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_tv_card">
+
+            <TextView
+                android:id="@+id/tvTvClockTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="--:--:-- --"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#FBBF24" />
+
+            <TextView
+                android:id="@+id/tvTvClockDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Loading date..."
+                android:textSize="11sp"
+                android:textColor="#CBD5E1" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnTvOverlayPerm"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:paddingHorizontal="14dp"
+            android:focusable="true"
+            android:background="@drawable/bg_tv_focusable"
+            android:text="Allow Pop-Over Apps"
+            android:textColor="#FBBF24"
+            android:textStyle="bold"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnTvSync"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:paddingHorizontal="14dp"
+            android:focusable="true"
+            android:background="@drawable/bg_tv_focusable"
+            android:text="Sync Live"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnTvDemoQuake"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:paddingHorizontal="14dp"
+            android:focusable="true"
+            android:background="@drawable/bg_tv_focusable"
+            android:text="Quake Demo"
+            android:textColor="#FCA5A5"
+            android:textStyle="bold"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+
+    <!-- Main Two-Column TV Split -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <!-- LEFT COLUMN: Manual State & City Selector (No-GPS TV) + Live Weather -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.44"
+            android:orientation="vertical"
+            android:layout_marginEnd="16dp">
+
+            <!-- TV Location Selector Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:background="@drawable/bg_tv_card"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TV LOCATION (NO-GPS STATE &amp; CITY)"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="#FBBF24" />
+
+                <TextView
+                    android:id="@+id/tvTvActiveZone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Active Zone: All India"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Select State / UT:"
+                    android:textSize="12sp"
+                    android:textColor="#94A3B8" />
+
+                <Spinner
+                    android:id="@+id/spinnerTvState"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="4dp"
+                    android:focusable="true"
+                    android:background="@drawable/bg_tv_focusable"
+                    android:paddingHorizontal="12dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Select City / District:"
+                    android:textSize="12sp"
+                    android:textColor="#94A3B8" />
+
+                <Spinner
+                    android:id="@+id/spinnerTvCity"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="4dp"
+                    android:focusable="true"
+                    android:background="@drawable/bg_tv_focusable"
+                    android:paddingHorizontal="12dp" />
+
+                <Button
+                    android:id="@+id/btnTvSaveLocation"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="10dp"
+                    android:focusable="true"
+                    android:background="@drawable/bg_tv_focusable"
+                    android:text="Save TV Zone &amp; Subscribe Alerts"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <!-- TV Live IMD Weather Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:background="@drawable/bg_tv_card">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="LIVE IMD WEATHER &amp; ADVISORY"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="#38BDF8" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <ImageView
+                        android:id="@+id/ivTvWeatherIcon"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="10dp"
+                        android:src="@drawable/ic_wx_sun"
+                        android:contentDescription="TV Weather Condition Icon" />
+
+                    <TextView
+                        android:id="@+id/tvTvWeatherTemp"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="--°C • Loading..."
+                        android:textSize="23sp"
+                        android:textStyle="bold"
+                        android:textColor="#FFFFFF" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvTvWeatherDetails"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Wind • Humidity • Rain Forecast"
+                    android:textSize="12sp"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="#CBD5E1" />
+
+                <TextView
+                    android:id="@+id/tvTvWeatherAdvisory"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:padding="10dp"
+                    android:background="#1E293B"
+                    android:text="IMD Advisory: Checking..."
+                    android:textSize="12sp"
+                    android:textColor="#FDE68A" />
+
+                <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/btnTvFullForecast"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:focusable="true"
+                    android:background="@drawable/bg_tv_focusable"
+                    android:text="Open 7-Day &amp; 24-Hour Weather →"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- RIGHT COLUMN: Active Emergency Banner + Live IMD & Earthquake Feed -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.56"
+            android:orientation="vertical">
+
+            <!-- Active Emergency Banner Card -->
+            <LinearLayout
+                android:id="@+id/cardTvBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:background="#14532D"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    android:id="@+id/tvTvBannerBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="● ALL CLEAR — NO ACTIVE EMERGENCY"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="#86EFAC" />
+
+                <TextView
+                    android:id="@+id/tvTvBannerTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Monitoring IMD Weather &amp; NCS Earthquakes 24/7"
+                    android:textSize="19sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF" />
+
+                <TextView
+                    android:id="@+id/tvTvBannerBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Severe statewide, city-wise, or cross-border alerts automatically trigger full-screen siren on this TV within 10s."
+                    android:textSize="13sp"
+                    android:textColor="#E2E8F0" />
+            </LinearLayout>
+
+            <!-- Live Alerts Feed List -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:background="@drawable/bg_tv_card">
+
+                <TextView
+                    android:id="@+id/tvTvFeedHeading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="LIVE IMD WEATHER &amp; EARTHQUAKE BULLETINS"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="#FBBF24"
+                    android:layout_marginBottom="8dp" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvTvAlerts"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:focusable="true" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

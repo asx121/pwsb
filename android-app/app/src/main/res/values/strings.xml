@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PWSB</string>
+    <string name="app_full_title">PWSB - Public Warning System Bharat</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_sachet">IMD</string>
+    <string name="nav_ncs">NCS</string>
+    <string name="nav_settings">Settings</string>
+</resources>

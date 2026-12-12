@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pwsb_red">#DC2626</color>
+    <color name="pwsb_red_dark">#991B1B</color>
+    <color name="pwsb_orange">#C2410C</color>
+    <color name="pwsb_amber">#B45309</color>
+    <color name="pwsb_blue">#1D4ED8</color>
+    <color name="pwsb_green">#15803D</color>
+    <color name="pwsb_bg">#F8FAFC</color>
+    <color name="pwsb_surface">#FFFFFF</color>
+    <color name="pwsb_text_primary">#0F172A</color>
+    <color name="pwsb_text_secondary">#475569</color>
+    <color name="pwsb_border">#E2E8F0</color>
+</resources>

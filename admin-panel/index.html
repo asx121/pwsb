@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PWSB - Public Warning System Bharat (IMD + NCS + TV Console)</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Login Overlay -->
+  <div id="loginOverlay" class="login-overlay">
+    <div class="login-card">
+      <div class="brand-badge">PWSB</div>
+      <h2>Admin Console Login</h2>
+      <p class="muted">Sign in to manage PWSB Mobile, Smart TV, IMD Weather &amp; NCS Earthquake alerts.</p>
+      <form id="loginForm">
+        <label>Admin Username</label>
+        <input id="loginUsername" type="text" placeholder="Enter username" required />
+        <label>Password</label>
+        <input id="loginPassword" type="password" placeholder="Enter password" required />
+        <div id="loginError" class="error-text"></div>
+        <button type="submit" class="btn btn-red full">Unlock PWSB Console</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Protected Dashboard Shell -->
+  <div id="appShell" class="hidden">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">PWSB</div>
+      <div>
+        <h1>PWSB - Public Warning System Bharat</h1>
+        <p>IMD Weather, NCS Earthquake, Mobile &amp; Google/Android TV Alert Console</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div id="adminLiveClock" class="clock-pill" title="Live PWSB Clock">
+        <span class="clock-dot"></span>
+        <span id="adminClockTime">--:--:-- --</span>
+        <span id="adminClockDate" class="clock-date">---</span>
+      </div>
+      <span id="pillProxy" class="pill pill-green">Zero-CORS Proxy Active</span>
+      <span id="pillOneSignal" class="pill pill-slate">Checking OneSignal...</span>
+      <button id="btnScrollSecurity" class="btn btn-outline">Account Settings</button>
+      <button id="btnLogout" class="btn btn-dark">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. OneSignal Configuration -->
+    <section class="card">
+      <h2>1. OneSignal Push Configuration (Mobile + Android TV / Google TV)</h2>
+      <p class="muted">Configure your PWSB OneSignal App ID and REST API Key (also supported via Render Environment variables).</p>
+      <div class="grid-2">
+        <div>
+          <label for="onesignalAppId">OneSignal App ID</label>
+          <input id="onesignalAppId" type="text" value="a6c35f85-fddc-41b9-a09e-e2d1ba445398" />
+        </div>
+        <div>
+          <label for="onesignalApiKey">OneSignal REST API Key</label>
+          <input id="onesignalApiKey" type="password" placeholder="Paste OneSignal REST API Key" />
+        </div>
+      </div>
+      <div class="row-actions">
+        <button id="btnSaveConfig" class="btn btn-dark">Save Config</button>
+        <span id="configStatus" class="muted"></span>
+      </div>
+    </section>
+
+    <!-- 2. Interactive Google Maps India & Regional Alert Map -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2>2. Google Maps — Interactive City, Radius &amp; Epicenter Selector</h2>
+          <p class="muted">Click any city/location on Google Maps or search below to pick your Target City, adjust the Radius Slider, and preview the live coverage circle.</p>
+        </div>
+        <div class="row-actions" style="margin-top:0">
+          <button id="btnCenterTargetMap" type="button" class="btn btn-outline">Center on Target</button>
+          <button id="btnRefreshMap" type="button" class="btn btn-dark">Refresh Google Map</button>
+        </div>
+      </div>
+
+      <div class="inline-bar">
+        <input id="mapSearchInput" type="text" list="allLocationsDatalist" placeholder="Search Google Maps: City, District, State, or Epicenter (e.g. Lucknow, Varanasi, Delhi, Nepal)..." />
+        <button id="btnMapSetTarget" type="button" class="btn btn-red">Select City &amp; Radius Target</button>
+        <button id="btnMapSetOrigin" type="button" class="btn btn-dark">Set as Quake Epicenter</button>
+      </div>
+
+      <div class="map-wrapper">
+        <div id="liveMap" class="map-box"></div>
+        <div class="gmap-layer-bar" role="group" aria-label="Google Map View">
+          <button type="button" id="btnGmapRoad" class="active">Map</button>
+          <button type="button" id="btnGmapHybrid">Satellite</button>
+          <button type="button" id="btnGmapTerrain">Terrain</button>
+        </div>
+      </div>
+      <div class="map-legend">
+        <span>
+          <svg width="15" height="15" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#ea4335"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>
+          Target City / Radius Zone
+        </span>
+        <span>
+          <svg width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#dc2626"/><polyline points="3,13 7,13 9,7 12,18 15,9 17,13 21,13" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Earthquake Alert
+        </span>
+        <span>
+          <svg width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0284c7"/><path d="M7 15h9a3.5 3.5 0 0 0 .4-6.97A5 5 0 0 0 6.8 9.2 3.2 3.2 0 0 0 7 15z" fill="#fff"/></svg>
+          Weather Alert (IMD)
+        </span>
+        <span>
+          <svg width="15" height="15" viewBox="0 0 24 24"><path d="M12 2L22 20H2L12 2z" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/><rect x="11" y="8" width="2" height="6" rx="1" fill="#0f172a"/><circle cx="12" cy="17" r="1.3" fill="#0f172a"/></svg>
+          Warning / Advisory / General Crisis
+        </span>
+      </div>
+    </section>
+
+    <!-- 3. Publish PWSB Live Alert (Statewide All-Cities + City-Wise + Cross-Border Quake) -->
+    <section class="card">
+      <h2>3. Publish PWSB Live Alert (Statewide All-Cities, City-Wise &amp; Cross-State / Foreign Quake)</h2>
+      <form id="alertForm">
+        <div class="grid-2">
+          <div>
+            <label for="alertTitle">Alert Title</label>
+            <input id="alertTitle" type="text" placeholder="e.g. PWSB Statewide Heavy Rain / Earthquake Alert" required />
+          </div>
+          <div>
+            <label for="disasterType">Disaster / Alert Type</label>
+            <select id="disasterType">
+              <option value="Earthquake">Earthquake</option>
+              <option value="Heavy Rain" selected>Heavy Rain</option>
+              <option value="Thunderstorm">Thunderstorm</option>
+              <option value="Flood">Flood</option>
+              <option value="Cyclone">Cyclone</option>
+              <option value="Heat Wave">Heat Wave</option>
+              <option value="Cold Wave / Fog">Cold Wave / Fog</option>
+              <option value="Snowfall">Snowfall</option>
+              <option value="Landslide">Landslide</option>
+              <option value="Tsunami">Tsunami</option>
+              <option value="Weather Advisory">Weather Advisory</option>
+              <option value="General Crisis">General Crisis</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Target Scope Mode Selector -->
+        <div class="target-panel">
+          <div class="target-panel-head">
+            <strong>Target Coverage Scope (Who Receives This Alert)</strong>
+            <span id="targetScopeBadge" class="tag tag-severe">Statewide (All Cities)</span>
+          </div>
+
+          <div class="scope-tabs">
+            <label class="scope-pill"><input type="radio" name="targetScope" value="state" checked /> Statewide (All Cities in State)</label>
+            <label class="scope-pill"><input type="radio" name="targetScope" value="city" /> City-Wise (Specific City)</label>
+            <label class="scope-pill"><input type="radio" name="targetScope" value="all" /> All India (All States &amp; Cities)</label>
+            <label class="scope-pill"><input type="radio" name="targetScope" value="geo" /> Custom Map Radius</label>
+          </div>
+
+          <div id="stateTargetBox" class="grid-2">
+            <div>
+              <label for="targetStateSelect">Select or Type Indian State / UT (Covers All Cities)</label>
+              <input id="targetStateInput" type="text" list="statesDatalist" value="Uttar Pradesh" placeholder="Type or pick State (e.g. Uttar Pradesh, Bihar, Delhi)" />
+            </div>
+            <div>
+              <label>Auto-Included Cities in Selected State</label>
+              <div id="coveredCitiesSummary" class="covered-box">All 28 cities of Uttar Pradesh will receive this alert.</div>
+            </div>
+          </div>
+
+          <div id="cityTargetBox" class="grid-2 hidden">
+            <div>
+              <label for="targetCityInput">Select or Type Target City / District</label>
+              <input id="targetCityInput" type="text" list="citiesDatalist" value="Lucknow" placeholder="Type or pick City (e.g. Lucknow, Mumbai, Varanasi)" />
+            </div>
+            <div>
+              <label for="cityParentState">Parent State / UT</label>
+              <input id="cityParentState" type="text" value="Uttar Pradesh" readonly />
+            </div>
+          </div>
+
+          <div id="coveredCitiesChips" class="city-chips"></div>
+        </div>
+
+        <!-- Origin / Epicenter Section (Supports Other State or Foreign Country Earthquake) -->
+        <div id="originPanel" class="origin-panel">
+          <div class="target-panel-head">
+            <strong>Origin / Earthquake Epicenter (Same Area, Other State, or Foreign Country)</strong>
+            <span class="muted">For quakes originating in another state or country (e.g. Nepal, Afghanistan, Uttarakhand)</span>
+          </div>
+          <div class="grid-4">
+            <div>
+              <label for="originLocation">Origin / Epicenter Place</label>
+              <input id="originLocation" type="text" list="originPresetsDatalist" value="Lucknow, Uttar Pradesh" placeholder="e.g. Kathmandu, Nepal or Uttarkashi, Uttarakhand" />
+            </div>
+            <div>
+              <label for="originCountry">Origin Country / Region</label>
+              <select id="originCountry">
+                <option value="India (Same State/City)" selected>India (Local / State)</option>
+                <option value="India (Other State)">India (Other State)</option>
+                <option value="Nepal">Nepal (Cross-Border)</option>
+                <option value="Afghanistan (Hindu Kush)">Afghanistan / Hindu Kush</option>
+                <option value="Myanmar">Myanmar (Cross-Border)</option>
+                <option value="Tibet / China">Tibet / China</option>
+                <option value="Pakistan">Pakistan (Cross-Border)</option>
+                <option value="Tajikistan">Tajikistan</option>
+                <option value="Indian Ocean / Bay of Bengal">Indian Ocean / Bay of Bengal</option>
+              </select>
+            </div>
+            <div>
+              <label for="quakeMagnitude">Earthquake Magnitude (M)</label>
+              <input id="quakeMagnitude" type="text" placeholder="e.g. 5.6 (optional)" />
+            </div>
+            <div>
+              <label for="quakeDepth">Depth (km)</label>
+              <input id="quakeDepth" type="text" placeholder="e.g. 10 km" />
+            </div>
+          </div>
+        </div>
+
+        <label for="alertMessage">Alert Message &amp; Safety Action</label>
+        <textarea id="alertMessage" rows="3" placeholder="Write clear instructions for citizens..." required></textarea>
+
+        <div class="grid-4">
+          <div>
+            <label for="alertSeverity">Severity</label>
+            <select id="alertSeverity">
+              <option value="Extreme">Extreme (Red)</option>
+              <option value="Severe" selected>Severe (Orange)</option>
+              <option value="Moderate">Moderate (Amber)</option>
+              <option value="Low">Low (Blue)</option>
+              <option value="Advisory">Advisory (Blue)</option>
+            </select>
+          </div>
+          <div>
+            <label for="alertLocation">Display Target Label</label>
+            <input id="alertLocation" type="text" value="Uttar Pradesh (All Cities)" />
+          </div>
+          <div>
+            <label for="alertLat">Target Latitude</label>
+            <input id="alertLat" type="number" step="0.0001" value="26.8467" />
+          </div>
+          <div>
+            <label for="alertLon">Target Longitude</label>
+            <input id="alertLon" type="number" step="0.0001" value="80.9462" />
+          </div>
+        </div>
+
+        <!-- Interactive Radius Slider + Auto Earthquake Magnitude Calculator -->
+        <div class="radius-slider-panel">
+          <div class="target-panel-head">
+            <strong>Alert Coverage Radius Slider (km) &amp; Live Magnitude Auto-Calculator</strong>
+            <span id="radiusMagLiveBadge" class="tag tag-extreme">Radius: 250 km • Auto Magnitude: M 6.2</span>
+          </div>
+
+          <div class="slider-control-row">
+            <input id="alertRadiusSlider" type="range" min="5" max="1000" step="5" value="250" />
+            <div class="radius-num-wrap">
+              <input id="alertRadius" type="number" value="250" min="0" max="3000" />
+              <span>km</span>
+            </div>
+          </div>
+
+          <div class="radius-presets-row">
+            <span class="muted" style="font-size:12px;">Quick Radius:</span>
+            <button type="button" class="preset-chip" data-radius="15">15 km (Local)</button>
+            <button type="button" class="preset-chip" data-radius="45">45 km (City)</button>
+            <button type="button" class="preset-chip" data-radius="100">100 km (District+)</button>
+            <button type="button" class="preset-chip" data-radius="250">250 km (State Zone)</button>
+            <button type="button" class="preset-chip" data-radius="500">500 km (Regional)</button>
+            <button type="button" class="preset-chip" data-radius="800">800 km (Major)</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="alertDurationHours">Active Banner Duration (Hours)</label>
+            <input id="alertDurationHours" type="number" value="6" min="1" max="72" />
+          </div>
+          <div>
+            <label>Auto-Calculated Magnitude (Synced with Radius Slider)</label>
+            <div id="autoMagSummaryBox" class="covered-box" style="background:#fef2f2;border-color:#fecaca;color:#991b1b;">
+              250 km Radius → Estimated Earthquake Magnitude: M 6.2
+            </div>
+          </div>
+        </div>
+
+        <label class="checkbox-banner">
+          <input id="fullScreenAlert" type="checkbox" />
+          <div>
+            <strong>Pop-Up Full-Screen Flash Alert on Mobile &amp; TV (Auto-ON for Extreme / Red Warning; OFF for Moderate / Severe Push Only)</strong>
+            <div class="muted">Wakes phone &amp; TV screen with severity color, loud alarm siren &amp; pins Live Alert Banner until expiry.</div>
+          </div>
+        </label>
+
+        <div class="row-actions">
+          <button id="btnPublishAlert" type="submit" class="btn btn-red">Publish Live Alert via OneSignal</button>
+          <button id="btnPreviewPayload" type="button" class="btn btn-outline">Preview JSON Payload</button>
+          <span id="publishStatus" class="muted"></span>
+        </div>
+        <pre id="payloadPreview" class="code-preview hidden"></pre>
+      </form>
+    </section>
+
+    <!-- 4. Active Live Alerts & Remote Revoke -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2>4. Active PWSB Live Banners</h2>
+          <p class="muted">Currently pinned alerts visible on citizens' PWSB Mobile &amp; TV Dashboards.</p>
+        </div>
+        <button id="btnRevokeAll" class="btn btn-outline-red">Revoke All Active</button>
+      </div>
+      <div id="activeAlertsList" class="list-box">Loading active alerts...</div>
+    </section>
+
+    <!-- 5. IMD Weather Warnings, Forecast & Auto-Push -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2>5. IMD Weather Warnings &amp; 1-Click Push</h2>
+          <p class="muted">Official IMD CAP feed &amp; Mausam warnings with automatic state/city mapping and 1-click PWSB push.</p>
+        </div>
+        <label class="inline-check">
+          <input id="chkImdAutoPush" type="checkbox" checked />
+          Auto-Push New IMD Alerts
+        </label>
+      </div>
+
+      <div class="inline-bar">
+        <input id="imdRssUrl" type="text" value="https://cap-sources.s3.amazonaws.com/in-imd-en/rss.xml" readonly />
+        <button id="btnLoadImd" class="btn btn-dark">Reload IMD Feed</button>
+        <a href="https://mausam.imd.gov.in/" target="_blank" rel="noopener" class="btn btn-outline">IMD Mausam Portal</a>
+      </div>
+
+      <div class="watcher-bar">
+        <span id="imdWatcherStatus">24/7 IMD Watcher: Checking...</span>
+        <div class="row-actions" style="margin-top:0">
+          <button id="btnTestImdOrange" type="button" class="btn btn-outline">Test IMD Orange (Push + Banner)</button>
+          <button id="btnTestImdRed" type="button" class="btn btn-red">Test IMD Red Warning (Flash + Push)</button>
+          <button id="btnSyncImd" class="btn btn-dark">Sync IMD Map &amp; Push</button>
+        </div>
+      </div>
+
+      <div class="forecast-row">
+        <input id="imdStationId" type="text" placeholder="Optional: IMD Station ID (when IMD_API_KEY is set on Render)" />
+        <button id="btnFetchImdForecast" class="btn btn-outline">Test IMD Station API</button>
+      </div>
+      <pre id="imdForecastOutput" class="code-preview hidden"></pre>
+
+      <div id="imdAlertsList" class="list-box">Loading IMD weather warnings...</div>
+    </section>
+
+    <!-- 6. USGS Auto-Earthquake Alert Monitor + NCS Portal -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2>6. USGS Earthquake API Auto-Alert Monitor &amp; NCS Portal</h2>
+          <p class="muted">Automatically detects live earthquakes via USGS Earthquake API (India M3.0+ &amp; cross-border M4.5+) and pushes Siren Flash alerts to Mobile &amp; TV. Official NCS Map portal button kept below.</p>
+        </div>
+        <div class="row-actions">
+          <button id="btnTestUsgsQuake" type="button" class="btn btn-red">Test USGS Quake Flash</button>
+          <button id="btnLoadQuakes" type="button" class="btn btn-dark">Sync USGS Now</button>
+          <a href="https://riseq.seismo.gov.in/" target="_blank" rel="noopener" class="btn btn-outline">Open NCS Map Portal</a>
+        </div>
+      </div>
+      <div class="watcher-bar">
+        <span id="usgsWatcherStatus">24/7 USGS Earthquake Auto-Watcher: Checking...</span>
+      </div>
+      <div id="quakeAlertsList" class="list-box">Loading USGS earthquake feed...</div>
+    </section>
+
+    <!-- 7. Permanent Alert & Earthquake History (Past & Present) -->
+    <section id="historySection" class="card">
+      <div class="section-header">
+        <div>
+          <h2>7. Permanent Disaster, IMD &amp; Earthquake History (Past &amp; Present)</h2>
+          <p class="muted">Permanent Admin Archive — Alerts auto-cleared from the App (USGS 24h auto-remove, IMD API clearance, or Revoke) are NEVER deleted from Admin Panel.</p>
+        </div>
+        <div class="row-actions" style="margin-top:0">
+          <button id="btnRefreshHistory" type="button" class="btn btn-dark">Refresh History</button>
+          <button id="btnExportHistory" type="button" class="btn btn-outline">Export JSON</button>
+        </div>
+      </div>
+
+      <div id="historyStatsBar" class="history-stats">
+        <span class="stat-chip">Total: <strong id="statHistTotal">0</strong></span>
+        <span class="stat-chip stat-present">Present (Live): <strong id="statHistPresent">0</strong></span>
+        <span class="stat-chip stat-past">Past (Archived): <strong id="statHistPast">0</strong></span>
+        <span class="stat-chip">Earthquakes: <strong id="statHistQuake">0</strong></span>
+        <span class="stat-chip">IMD Alerts: <strong id="statHistImd">0</strong></span>
+        <span class="stat-chip">Admin Alerts: <strong id="statHistManual">0</strong></span>
+      </div>
+
+      <div class="history-controls">
+        <div class="history-tabs" role="group" aria-label="History Status Filter">
+          <button type="button" class="hist-tab active" data-hist-status="all">All (Past &amp; Present)</button>
+          <button type="button" class="hist-tab" data-hist-status="present">Present (Live)</button>
+          <button type="button" class="hist-tab" data-hist-status="past">Past (Archived)</button>
+        </div>
+        <select id="historyCategoryFilter" style="width:auto;min-width:170px;">
+          <option value="all">All Categories</option>
+          <option value="earthquake">Earthquake (USGS / Manual)</option>
+          <option value="imd">IMD Weather Alerts</option>
+          <option value="manual">Admin / Manual Alerts</option>
+        </select>
+        <input id="historySearchInput" type="text" placeholder="Search permanent history (city, state, magnitude, disaster)..." style="flex:1;min-width:220px;" />
+      </div>
+
+      <div id="alertHistoryList" class="list-box history-list-scroll">Loading permanent alert history...</div>
+    </section>
+
+    <!-- 8. Admin Login & Security Settings -->
+    <section id="securitySection" class="card">
+      <h2>8. Admin Login &amp; Security Settings</h2>
+      <p class="muted">Update your saved Admin Panel username and password anytime.</p>
+      <div class="grid-3">
+        <div>
+          <label for="secUsername">Admin Username</label>
+          <input id="secUsername" type="text" placeholder="admin1221" />
+        </div>
+        <div>
+          <label for="secPassword">New Password</label>
+          <input id="secPassword" type="password" placeholder="Enter new password" />
+        </div>
+        <div>
+          <label for="secConfirm">Confirm New Password</label>
+          <input id="secConfirm" type="password" placeholder="Re-enter password" />
+        </div>
+      </div>
+      <div class="row-actions">
+        <button id="btnSaveCreds" class="btn btn-dark">Save New Credentials</button>
+        <span id="credStatus" class="muted"></span>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <!-- Autocomplete Datalists -->
+  <datalist id="statesDatalist"></datalist>
+  <datalist id="citiesDatalist"></datalist>
+  <datalist id="allLocationsDatalist"></datalist>
+  <datalist id="originPresetsDatalist">
+    <option value="Kathmandu, Nepal"></option>
+    <option value="Hindu Kush, Afghanistan"></option>
+    <option value="Sagaing, Myanmar"></option>
+    <option value="Tibet, China"></option>
+    <option value="Tajikistan"></option>
+    <option value="Uttarkashi, Uttarakhand"></option>
+    <option value="Chamoli, Uttarakhand"></option>
+    <option value="Kutch, Gujarat"></option>
+    <option value="Kangra, Himachal Pradesh"></option>
+    <option value="Gangtok, Sikkim"></option>
+    <option value="Guwahati, Assam"></option>
+    <option value="Port Blair, Andaman &amp; Nicobar"></option>
+  </datalist>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
