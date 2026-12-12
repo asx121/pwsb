@@ -1,0 +1,58 @@
+name: Build PWSB Android & TV APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Compile Universal Mobile + Google TV / Android TV APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Accept Android SDK Licenses
+        run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK (Mobile + Android TV / Google TV)
+        working-directory: android-app
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Prepare Release Artifact Folder
+        run: |
+          mkdir -p dist-apk
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk dist-apk/PWSB-Mobile-and-TV-Universal.apk
+
+      - name: Upload PWSB Universal APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PWSB-Mobile-and-TV-APK
+          path: dist-apk/PWSB-Mobile-and-TV-Universal.apk
+          retention-days: 30
+
+      - name: Publish / Update GitHub Release
+        if: github.event_name == 'push'
+        continue-on-error: true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: PWSB Latest Universal APK (Mobile + Google TV / Android TV)
+          body: Automatic build of PWSB (Public Warning System Bharat) for Android Mobile, Google TV & Android TV.
+          files: dist-apk/PWSB-Mobile-and-TV-Universal.apk
