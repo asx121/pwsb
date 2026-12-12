@@ -702,6 +702,92 @@
     }
   }
 
+  async function loadScheduledAlerts() {
+    try {
+      const res = await fetch("/api/scheduled-alerts");
+      if (!res.ok) return;
+      const jobs = await res.json();
+      const box = $("scheduledAlertsList");
+      if (!box) return;
+      if (!Array.isArray(jobs) || !jobs.length) {
+        box.innerHTML = "<div class='muted'>No scheduled alerts right now.</div>";
+        return;
+      }
+      box.innerHTML = jobs.map((j) => {
+        const rec = j.active_record || {};
+        const isPending = j.status === "pending";
+        const badge = isPending
+          ? `<span class="tag tag-moderate">PENDING AUTO-SEND</span>`
+          : `<span class="tag tag-present">SENT (${escapeHtml(j.sent_label || "Done")})</span>`;
+        const cancelBtn = isPending
+          ? `<button type="button" class="btn btn-outline-red" onclick="window.cancelScheduledAlert('${escapeHtml(j.schedule_id)}')">Cancel</button>`
+          : "";
+        return `
+          <div class="alert-row ${isPending ? "" : "row-present"}">
+            <div class="alert-row-body">
+              <div class="alert-row-title">
+                ${badge}
+                <span class="tag ${sevTagClass(rec.severity)}">${escapeHtml(rec.disaster_type || "Alert")}</span>
+                ${escapeHtml(rec.title || "Scheduled Alert")}
+              </div>
+              <div class="alert-row-meta">
+                Scheduled For: <strong>${escapeHtml(j.scheduled_label || new Date(j.scheduled_at_ms).toLocaleString("en-IN"))}</strong>
+                • Target: ${escapeHtml(rec.affected_areas || rec.location || "India")}
+                • Flash: ${rec.full_screen ? "ON" : "OFF"}
+              </div>
+            </div>
+            ${cancelBtn}
+          </div>
+        `;
+      }).join("");
+    } catch (_) {}
+  }
+
+  async function scheduleManualAlert() {
+    const dtVal = ($("scheduleDateTime")?.value || "").trim();
+    if (!dtVal) {
+      setText("publishStatus", "Pehle Schedule Date & Time select karein.");
+      return;
+    }
+    const scheduledAtMs = new Date(dtVal).getTime();
+    if (!Number.isFinite(scheduledAtMs) || scheduledAtMs <= Date.now() - 10000) {
+      setText("publishStatus", "Aage ka (future) Date & Time select karein.");
+      return;
+    }
+    setText("publishStatus", "Scheduling alert on server...");
+    try {
+      const { activeRecord, oneSignalPayload } = buildManualPayload();
+      const hours = parseFloat($("alertDurationHours")?.value || "6") || 6;
+      const res = await fetch("/api/scheduled-alerts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          scheduled_at_ms: scheduledAtMs,
+          duration_ms: Math.round(hours * 3600 * 1000),
+          active_record: activeRecord,
+          onesignal_payload: oneSignalPayload
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Failed to schedule alert.");
+      }
+      setText("publishStatus", `Scheduled! Auto-send at: ${data.job?.scheduled_label || new Date(scheduledAtMs).toLocaleString("en-IN")}`);
+      loadScheduledAlerts();
+    } catch (err) {
+      setText("publishStatus", err.message || "Failed to schedule alert.");
+    }
+  }
+
+  window.cancelScheduledAlert = async (scheduleId) => {
+    await fetch("/api/scheduled-alerts/cancel", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ schedule_id: scheduleId })
+    }).catch(() => {});
+    loadScheduledAlerts();
+  };
+
   async function loadActiveAlerts() {
     try {
       const res = await fetch("/api/active-alerts");
@@ -1223,6 +1309,7 @@
     loadEarthquakes();
     loadActiveAlerts();
     loadAlertHistory();
+    loadScheduledAlerts();
 
     if (!state.refreshTimer) {
       state.refreshTimer = setInterval(() => {
@@ -1230,7 +1317,8 @@
         loadEarthquakes();
         loadActiveAlerts();
         loadAlertHistory();
-      }, 180000);
+        loadScheduledAlerts();
+      }, 60000);
     }
   }
 
@@ -1464,6 +1552,9 @@
     });
     $("btnRefreshHistory")?.addEventListener("click", loadAlertHistory);
     $("btnExportHistory")?.addEventListener("click", exportHistoryJson);
+    $("btnScheduleAlert")?.addEventListener("click", scheduleManualAlert);
+    $("btnRefreshScheduled")?.addEventListener("click", loadScheduledAlerts);
+    $("btnCancelAllScheduled")?.addEventListener("click", () => window.cancelScheduledAlert("ALL"));
 
     startAdminClock();
     initAuthGate();
