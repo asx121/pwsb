@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PWSB - Public Warning System Bharat (IMD + NCS + TV Console)</title>
+  <title>PWSB - Public Warning System Bharat (Manage Disaster/Emergency)</title>
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="styles.css" />
@@ -12,9 +12,9 @@
   <!-- Login Overlay -->
   <div id="loginOverlay" class="login-overlay">
     <div class="login-card">
-      <div class="brand-badge">PWSB</div>
+      <div class="brand-badge">PWSB Emergency Management System</div>
       <h2>Admin Console Login</h2>
-      <p class="muted">Sign in to manage PWSB Mobile, Smart TV, IMD Weather &amp; NCS Earthquake alerts.</p>
+      <p class="muted">Sign in to manage PWSB System Admin Panel &amp; Official Push and Management Alerts Admin Panel.</p>
       <form id="loginForm">
         <label>Admin Username</label>
         <input id="loginUsername" type="text" placeholder="Enter username" required />
@@ -295,6 +295,18 @@
           </div>
         </label>
 
+        <!-- Auto-Schedule Date & Time Box -->
+        <div class="target-panel" style="background:#f0f9ff;border-color:#bae6fd;">
+          <div class="target-panel-head">
+            <strong>Schedule Alert (Fix Date &amp; Time for Auto-Send)</strong>
+            <span class="muted">Test, Advisory, Weather ya Earthquake — time set karke chhor dein, apne aap chala jayega</span>
+          </div>
+          <div class="inline-bar" style="margin-bottom:0;">
+            <input id="scheduleDateTime" type="datetime-local" />
+            <button id="btnScheduleAlert" type="button" class="btn btn-dark">Schedule Auto-Send</button>
+          </div>
+        </div>
+
         <div class="row-actions">
           <button id="btnPublishAlert" type="submit" class="btn btn-red">Publish Live Alert via OneSignal</button>
           <button id="btnPreviewPayload" type="button" class="btn btn-outline">Preview JSON Payload</button>
@@ -302,6 +314,21 @@
         </div>
         <pre id="payloadPreview" class="code-preview hidden"></pre>
       </form>
+    </section>
+
+    <!-- Scheduled Alerts Queue -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2>Scheduled Auto-Send Alerts Queue</h2>
+          <p class="muted">Fixed date &amp; time par apne aap send hone wale pending aur sent alerts.</p>
+        </div>
+        <div class="row-actions" style="margin-top:0">
+          <button id="btnRefreshScheduled" type="button" class="btn btn-outline">Refresh Queue</button>
+          <button id="btnCancelAllScheduled" type="button" class="btn btn-outline-red">Cancel All Pending</button>
+        </div>
+      </div>
+      <div id="scheduledAlertsList" class="list-box">No scheduled alerts right now.</div>
     </section>
 
     <!-- 4. Active Live Alerts & Remote Revoke -->
