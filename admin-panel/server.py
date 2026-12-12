@@ -35,6 +35,7 @@ SEEN_FILE = os.path.join(DATA_DIR, "seen_imd.json")
 SEEN_QUAKES_FILE = os.path.join(DATA_DIR, "seen_quakes.json")
 PARSED_FILE = os.path.join(DATA_DIR, "imd_parsed.json")
 HISTORY_FILE = os.path.join(DATA_DIR, "alert_history.json")
+SCHEDULED_FILE = os.path.join(DATA_DIR, "scheduled_alerts.json")
 ONE_DAY_MS = 24 * 60 * 60 * 1000
 
 IMD_CAP_RSS_URL = os.environ.get(
@@ -2106,6 +2107,101 @@ def poll_usgs_earthquakes():
     reconcile_history_statuses()
 
 
+def process_scheduled_alerts():
+    now_ms = int(time.time() * 1000)
+    due_jobs = []
+    with LOCK:
+        jobs = read_json(SCHEDULED_FILE, [])
+        changed = False
+        for job in jobs:
+            if job.get("status") != "pending":
+                continue
+            if int(job.get("scheduled_at_ms") or 0) <= now_ms:
+                job["status"] = "processing"
+                due_jobs.append(job)
+                changed = True
+        if changed:
+            write_json(SCHEDULED_FILE, jobs)
+
+    if not due_jobs:
+        return
+
+    for job in due_jobs:
+        rec = dict(job.get("active_record") or {})
+        payload = json.loads(json.dumps(job.get("onesignal_payload") or {}))
+        dur_ms = int(job.get("duration_ms") or (6 * 3600 * 1000))
+        dtype = str(rec.get("disaster_type") or "General Crisis")
+        if dtype.lower() == "earthquake":
+            dur_ms = min(dur_ms, ONE_DAY_MS)
+        exp_ms = now_ms + dur_ms
+        aid = f"sched_{now_ms}_{stable_md5(job.get('schedule_id', str(now_ms)))[:6]}"
+
+        rec["alert_id"] = aid
+        rec["issued_at_ms"] = now_ms
+        rec["expires_at_ms"] = exp_ms
+
+        if "data" not in payload or not isinstance(payload["data"], dict):
+            payload["data"] = {}
+        payload["data"]["alert_id"] = aid
+        payload["data"]["issued_at_ms"] = now_ms
+        payload["data"]["expires_at_ms"] = exp_ms
+
+        with LOCK:
+            cur_active = [
+                a for a in read_json(ACTIVE_FILE, [])
+                if a.get("alert_id") != aid and int(a.get("expires_at_ms", 0)) > now_ms
+            ]
+            cur_active.insert(0, rec)
+            write_json(ACTIVE_FILE, cur_active[:50])
+
+        cat = "Earthquake" if dtype.lower() == "earthquake" else (
+            "IMD Weather" if "imd" in str(rec.get("title", "")).lower() else "Scheduled Alert"
+        )
+        upsert_history_record({
+            "history_id": aid,
+            "alert_id": aid,
+            "title": rec.get("title", "PWSB Scheduled Alert"),
+            "message": rec.get("message", ""),
+            "disaster_type": dtype,
+            "severity": rec.get("severity", "Severe"),
+            "category": cat,
+            "source": "PWSB Scheduled Console",
+            "magnitude": rec.get("magnitude", ""),
+            "depth": rec.get("depth", ""),
+            "location": rec.get("location", "India"),
+            "origin_location": rec.get("origin_location", rec.get("location", "India")),
+            "target_state": rec.get("target_state", ""),
+            "target_city": rec.get("target_city", ""),
+            "lat": rec.get("target_lat", 0.0),
+            "lon": rec.get("target_lon", 0.0),
+            "radius_km": rec.get("radius_km", 0),
+            "issued_at_ms": now_ms,
+            "expires_at_ms": exp_ms
+        }, status="present", reason="Auto-Sent on Scheduled Date & Time", now=now_ms)
+
+        pushed = push_onesignal(payload)
+
+        with LOCK:
+            jobs = read_json(SCHEDULED_FILE, [])
+            for j in jobs:
+                if j.get("schedule_id") == job.get("schedule_id"):
+                    j["status"] = "sent"
+                    j["sent_at_ms"] = now_ms
+                    j["sent_label"] = format_ist_ms(now_ms)
+                    j["pushed"] = pushed
+                    j["alert_id"] = aid
+            write_json(SCHEDULED_FILE, jobs[-200:])
+
+
+def schedule_worker():
+    while True:
+        try:
+            process_scheduled_alerts()
+        except Exception:
+            pass
+        time.sleep(5)
+
+
 def worker():
     tick = 0
     while True:
@@ -2271,6 +2367,12 @@ class Handler(SimpleHTTPRequestHandler):
                 self.wfile.write(raw)
             except Exception as e:
                 self.send_json(502, {"error": str(e)})
+            return
+        if p.path == "/api/scheduled-alerts":
+            process_scheduled_alerts()
+            jobs = read_json(SCHEDULED_FILE, [])
+            jobs.sort(key=lambda x: (0 if x.get("status") == "pending" else 1, int(x.get("scheduled_at_ms") or 0)))
+            self.send_json(200, jobs)
             return
         super().do_GET()
 
@@ -2567,9 +2669,46 @@ class Handler(SimpleHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(raw)
             return
+        if p == "/api/scheduled-alerts":
+            now_ms = int(time.time() * 1000)
+            sched_ms = int(d.get("scheduled_at_ms") or 0)
+            if sched_ms <= 0:
+                self.send_json(400, {"ok": False, "error": "Invalid scheduled date/time."})
+                return
+            sid = str(d.get("schedule_id") or f"job_{now_ms}_{stable_md5(str(d))[:6]}")
+            job = {
+                "schedule_id": sid,
+                "scheduled_at_ms": sched_ms,
+                "scheduled_label": format_ist_ms(sched_ms),
+                "created_at_ms": now_ms,
+                "duration_ms": int(d.get("duration_ms") or (6 * 3600 * 1000)),
+                "status": "pending",
+                "active_record": d.get("active_record") or {},
+                "onesignal_payload": d.get("onesignal_payload") or {}
+            }
+            with LOCK:
+                jobs = read_json(SCHEDULED_FILE, [])
+                jobs.append(job)
+                write_json(SCHEDULED_FILE, jobs[-200:])
+            if sched_ms <= now_ms:
+                process_scheduled_alerts()
+            self.send_json(200, {"ok": True, "job": job})
+            return
+        if p == "/api/scheduled-alerts/cancel":
+            sid = str(d.get("schedule_id") or "").strip()
+            with LOCK:
+                jobs = read_json(SCHEDULED_FILE, [])
+                if sid == "ALL":
+                    jobs = [j for j in jobs if j.get("status") != "pending"]
+                else:
+                    jobs = [j for j in jobs if j.get("schedule_id") != sid]
+                write_json(SCHEDULED_FILE, jobs)
+            self.send_json(200, {"ok": True})
+            return
         self.send_json(404, {"error": "Not found"})
 
 
 if __name__ == "__main__":
     threading.Thread(target=worker, daemon=True).start()
+    threading.Thread(target=schedule_worker, daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT", "8080"))), Handler).serve_forever()
